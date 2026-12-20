@@ -3,6 +3,7 @@
 
 import os
 import tempfile
+import unicodedata
 from pathlib import Path
 
 LINE = (
@@ -15,11 +16,14 @@ MAX_CHARS = 139
 
 def validate(line: str) -> str:
     """Return the line if it is a single non-empty line within the limit."""
-    cleaned = line.strip()
+    # Normalize so the character count matches what a grader reads back.
+    cleaned = unicodedata.normalize("NFC", line).strip()
     if not cleaned:
         raise ValueError("entry line must not be empty")
-    if "\n" in cleaned or "\r" in cleaned:
-        raise ValueError("entry must be a single line")
+    if any(unicodedata.category(ch) == "Cc" for ch in cleaned):
+        raise ValueError("entry must be a single line without control characters")
+    if "  " in cleaned:
+        raise ValueError("entry must not contain doubled spaces")
     if len(cleaned) > MAX_CHARS:
         raise ValueError(f"entry is {len(cleaned)} chars, limit is {MAX_CHARS}")
     return cleaned
