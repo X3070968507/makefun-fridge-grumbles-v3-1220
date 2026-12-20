@@ -7,8 +7,8 @@ import unicodedata
 from pathlib import Path
 
 LINE = (
-    "You open me at 2 AM for 'just water,' then eat the cheese I was "
-    "saving for your dignity \u2014 I'm a fridge, not an accomplice."
+    "At 2 AM you open me for 'just water,' then eat shredded cheese by "
+    "the handful in my light \u2014 I'm a fridge, not an accomplice."
 )
 
 MAX_CHARS = 139
@@ -37,6 +37,9 @@ def main() -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(line + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(tmp_name, 0o644)
         os.replace(tmp_name, output_dir / "entry.txt")
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
